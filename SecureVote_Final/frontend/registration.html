@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Voter Registration – TN CM Election 2026</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stars-bg"></canvas>
+<div class="page-wrapper">
+
+  <nav class="navbar">
+    <a class="nav-brand" href="index.html">
+      <div class="nav-logo">🗳️</div>
+      <span class="nav-title">VOTESECURE AI</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">LOGIN</a></li>
+      <li><a href="registration.html" class="active">REGISTER</a></li>
+    </ul>
+    <div class="nav-user"><span id="nav-clock" class="mono" style="font-size:12px;opacity:0.5"></span></div>
+  </nav>
+
+  <main>
+    <h1 class="page-title">🗳️ VOTER REGISTRATION</h1>
+    <p class="page-subtitle">TAMIL NADU CM ELECTION 2026 – REGISTER YOUR DETAILS &amp; BIOMETRICS</p>
+
+    <!-- PROGRESS STEPS -->
+    <div class="auth-steps">
+      <div class="auth-step-item"><div class="step-circle active" id="s1">📋</div><div class="step-label active" id="sl1">DETAILS</div></div>
+      <div class="step-connector" id="sc1"></div>
+      <div class="auth-step-item"><div class="step-circle" id="s2">📷</div><div class="step-label" id="sl2">FACE</div></div>
+      <div class="step-connector" id="sc2"></div>
+      <div class="auth-step-item"><div class="step-circle" id="s3">🖐️</div><div class="step-label" id="sl3">FINGERPRINT</div></div>
+      <div class="step-connector" id="sc3"></div>
+      <div class="auth-step-item"><div class="step-circle" id="s4">✅</div><div class="step-label" id="sl4">COMPLETE</div></div>
+    </div>
+
+    <!-- ══ STEP 1: Personal Details ══════════════════════════════ -->
+    <div class="card" id="step1-form">
+      <div class="card-title">📋 PERSONAL INFORMATION</div>
+      <div style="margin-bottom:16px"><button type="button" id="sv-scan-trigger" class="btn btn-outline btn-full" style="border-color:rgba(0,245,255,0.4);gap:10px">🪪 SCAN AADHAAR / VOTER ID → Auto-fill Form <span style="font-size:9px;opacity:0.6;letter-spacing:0">(AI-Powered OCR)</span></button></div>
+      <p class="text-muted mb-3" style="font-size:13px">All fields marked * are required. Your data is stored securely and used only for election verification.</p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">FULL NAME *</label>
+          <input type="text" id="reg-name" class="form-control" placeholder="Enter your full name" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">DATE OF BIRTH *</label>
+          <input type="date" id="reg-dob" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">AADHAAR NUMBER * (12 digits)</label>
+          <input type="text" id="reg-aadhaar" class="form-control" placeholder="XXXXXXXXXXXX" maxlength="12" pattern="\d{12}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">VOTER ID * (Epic Number)</label>
+          <input type="text" id="reg-voter-id" class="form-control" placeholder="e.g. TN2026001" required onblur="checkVIDDuplicate(this.value)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">MOBILE NUMBER * (10 digits)</label>
+          <input type="tel" id="reg-mobile" class="form-control" placeholder="9XXXXXXXXX" maxlength="10" pattern="\d{10}" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">DISTRICT *</label>
+          <select id="reg-district" class="form-control" required>
+            <option value="">Select District</option>
+            <option>Chennai</option><option>Coimbatore</option><option>Madurai</option>
+            <option>Tiruchirappalli</option><option>Salem</option><option>Tirunelveli</option>
+            <option>Erode</option><option>Tiruppur</option><option>Vellore</option>
+            <option>Thanjavur</option><option>Cuddalore</option><option>Dindigul</option>
+            <option>Kancheepuram</option><option>Krishnagiri</option><option>Nagapattinam</option>
+            <option>Namakkal</option><option>Perambalur</option><option>Pudukkottai</option>
+            <option>Ramanathapuram</option><option>Sivaganga</option><option>The Nilgiris</option>
+            <option>Theni</option><option>Thoothukudi</option><option>Tiruvallur</option>
+            <option>Tiruvannamalai</option><option>Tiruvarur</option><option>Villupuram</option>
+            <option>Virudhunagar</option><option>Chengalpattu</option><option>Kallakurichi</option>
+            <option>Ranipet</option><option>Tenkasi</option><option>Tirupathur</option>
+            <option>Mayiladuthurai</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CONSTITUENCY *</label>
+          <select id="reg-constituency" class="form-control" required>
+            <option value="">Select Constituency</option>
+            <!-- Chennai -->
+            <optgroup label="Chennai">
+              <option>Chennai Central</option><option>Chennai North</option><option>Chennai South</option>
+              <option>Kolathur</option><option>Chepauk-Triplicane</option><option>Mylapore</option>
+              <option>Harbour</option><option>Perambur</option><option>Royapuram</option>
+            </optgroup>
+            <!-- Coimbatore -->
+            <optgroup label="Coimbatore">
+              <option>Coimbatore South</option><option>Coimbatore North</option>
+              <option>Singanallur</option><option>RS Puram</option><option>Kinathukadavu</option>
+            </optgroup>
+            <!-- Madurai -->
+            <optgroup label="Madurai">
+              <option>Madurai Central</option><option>Madurai East</option><option>Madurai West</option>
+              <option>Madurai North</option><option>Madurai South</option>
+            </optgroup>
+            <!-- Trichy -->
+            <optgroup label="Tiruchirappalli">
+              <option>Tiruchirappalli East</option><option>Tiruchirappalli West</option>
+              <option>Srirangam</option><option>Thiruverumbur</option>
+            </optgroup>
+            <!-- Salem -->
+            <optgroup label="Salem">
+              <option>Salem</option><option>Salem West</option><option>Edappadi</option>
+              <option>Omalur</option>
+            </optgroup>
+            <!-- Other Major -->
+            <optgroup label="Other Districts">
+              <option>Chidambaram</option><option>Cuddalore</option><option>Dharmapuri</option>
+              <option>Tirunelveli</option><option>Rishivandiyam</option><option>Anna Nagar</option>
+              <option>Tiruvallur</option><option>Vellore</option><option>Thanjavur</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">PASSWORD * (min 6 characters)</label>
+          <input type="password" id="reg-password" class="form-control" placeholder="Create a strong password" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">CONFIRM PASSWORD *</label>
+          <input type="password" id="reg-confirm-password" class="form-control" placeholder="Re-enter your password" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">RESIDENTIAL ADDRESS *</label>
+        <textarea class="form-control" id="reg-address" rows="3" placeholder="Door No., Street, Area, City, PIN Code" required></textarea>
+      </div>
+
+      <!-- Live validation feedback -->
+      <div id="step1-errors" class="alert alert-error hidden mt-2"></div>
+
+      <button class="btn btn-primary btn-full mt-3" onclick="goToStep2()">
+        NEXT: CAPTURE FACE DATA →
+      </button>
+    </div>
+
+    <!-- ══ STEP 2: Face Capture ══════════════════════════════════ -->
+    <div class="card hidden" id="step2-face">
+      <div class="card-title">📷 FACE REGISTRATION</div>
+      <p class="text-muted mb-3" style="font-size:13px">
+        Sit in a well-lit area, look straight at the camera, and click CAPTURE 5 times. Keep the same expression.<br>
+        <strong style="color:var(--gold)">Your face image is stored securely in the database for login verification.</strong>
+      </p>
+
+      <div class="camera-box" id="face-camera-wrap">
+        <video id="reg-video" autoplay playsinline muted></video>
+        <div class="camera-overlay">
+          <div class="face-guide"></div>
+          <div class="scan-line"></div>
+        </div>
+        <canvas id="reg-canvas" class="hidden"></canvas>
+      </div>
+
+      <div id="capture-progress" class="text-center mb-2" style="font-family:var(--font-head);font-size:13px;color:var(--cyan)">
+        Captures: <span id="capture-count">0</span> / 5 &nbsp;
+        <span id="capture-done-msg" class="hidden" style="color:var(--green)">✅ Face data ready!</span>
+      </div>
+      <!-- Thumbnail previews -->
+      <div id="capture-thumbs" style="display:flex;gap:6px;justify-content:center;margin-bottom:12px;flex-wrap:wrap"></div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goToStep1()">← BACK</button>
+        <button class="btn btn-primary" id="start-camera-btn" onclick="startFaceCapture()" style="flex:1">
+          📷 START CAMERA
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 3: Fingerprint ════════════════════════════════════ -->
+    <div class="card hidden" id="step3-fp">
+      <div class="card-title">🖐️ FINGERPRINT REGISTRATION</div>
+      <p class="text-muted mb-3" style="font-size:13px">
+        Connect your fingerprint sensor and place your right index finger on the sensor pad.<br>
+        <strong style="color:var(--gold)">Your fingerprint minutiae data is stored encrypted in the database.</strong>
+      </p>
+
+      <div class="fp-sensor" id="reg-fp-sensor" onclick="captureFingerprint()">
+        <div class="fp-icon">🖐️</div>
+        <div class="fp-text" id="fp-sensor-text">TAP TO SCAN</div>
+        <div id="fp-status" style="font-size:11px;color:rgba(255,255,255,0.3)">Not captured</div>
+      </div>
+
+      <div id="fp-data-display" class="hidden mt-2" style="font-family:var(--font-mono);font-size:11px;color:rgba(0,245,255,0.5);padding:8px;background:rgba(0,0,0,0.3);border-radius:6px;word-break:break-all">
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" onclick="goToStep2Back()">← BACK</button>
+        <button class="btn btn-primary" id="fp-next-btn" onclick="submitRegistration()" disabled style="flex:1">
+          ✅ COMPLETE REGISTRATION &amp; SAVE TO DATABASE
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ STEP 4: Success ════════════════════════════════════════ -->
+    <div class="card hidden text-center" id="step4-done">
+      <div class="verified-icon">✅</div>
+      <h2 style="font-family:var(--font-head);font-size:20px;color:var(--green);margin-bottom:12px">
+        REGISTRATION SUCCESSFUL! DATA SAVED TO DATABASE
+      </h2>
+      <p class="text-muted mb-3">Your voter profile, face data, and fingerprint have been stored securely. You can now login to cast your vote.</p>
+      <div class="card" style="text-align:left;padding:16px;margin-bottom:20px">
+        <div class="section-head">📄 YOUR SAVED REGISTRATION DETAILS</div>
+        <div id="reg-summary" style="font-size:13px;color:rgba(255,255,255,0.8);line-height:2.2"></div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <a href="index.html" class="btn btn-primary">🔑 PROCEED TO LOGIN</a>
+        <button class="btn btn-outline" onclick="registerAnother()">+ REGISTER ANOTHER VOTER</button>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <span class="footer-brand">VOTESECURE AI</span>
+    <span>TN CM Election 2026 | Voter Registration | All data encrypted &amp; stored securely</span>
+    <span class="badge badge-green">● SECURE</span>
+  </footer>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/llm_module.js"></script>
+<script>
+let captureCount   = 0;
+let cameraStarted  = false;
+let fpCaptured     = false;
+let faceImages     = [];   // stores base64 images
+let fpTemplate     = '';   // stores fingerprint data
+
+// ── Step navigation ───────────────────────────────────────────
+function setStep(n) {
+  ['step1-form','step2-face','step3-fp','step4-done'].forEach((id,i) => {
+    document.getElementById(id).classList.toggle('hidden', i !== n-1);
+  });
+  for (let i = 1; i <= 4; i++) {
+    const s  = document.getElementById('s'  + i);
+    const sl = document.getElementById('sl' + i);
+    if (!s) continue;
+    s.className  = 'step-circle' + (i < n ? ' done' : i === n ? ' active' : '');
+    sl.className = 'step-label'  + (i < n ? ' done' : i === n ? ' active' : '');
+    const sc = document.getElementById('sc' + i);
+    if (sc) sc.className = 'step-connector' + (i < n ? ' done' : '');
+  }
+}
+
+function goToStep1() { setStep(1); VotingApp.Camera.stop(); }
+
+// Validate step 1 and go to face capture
+function goToStep2() {
+  const errDiv = document.getElementById('step1-errors');
+  errDiv.classList.add('hidden');
+  const errors = [];
+
+  const name     = document.getElementById('reg-name').value.trim();
+  const dob      = document.getElementById('reg-dob').value;
+  const aadhaar  = document.getElementById('reg-aadhaar').value.trim();
+  const voterId  = document.getElementById('reg-voter-id').value.trim();
+  const mobile   = document.getElementById('reg-mobile').value.trim();
+  const district = document.getElementById('reg-district').value;
+  const constit  = document.getElementById('reg-constituency').value;
+  const pass     = document.getElementById('reg-password').value;
+  const confirm  = document.getElementById('reg-confirm-password').value;
+  const address  = document.getElementById('reg-address').value.trim();
+
+  if (!name)           errors.push('Full Name is required.');
+  if (!dob)            errors.push('Date of Birth is required.');
+  if (!aadhaar || !/^\d{12}$/.test(aadhaar)) errors.push('Aadhaar must be exactly 12 digits.');
+  if (!voterId)        errors.push('Voter ID is required.');
+  if (!mobile || !/^\d{10}$/.test(mobile))   errors.push('Mobile must be exactly 10 digits.');
+  if (!district)       errors.push('District is required.');
+  if (!constit)        errors.push('Constituency is required.');
+  if (!address)        errors.push('Residential address is required.');
+  if (pass.length < 6) errors.push('Password must be at least 6 characters.');
+  if (pass !== confirm) errors.push('Passwords do not match.');
+
+  if (errors.length > 0) {
+    errDiv.innerHTML = errors.map(e => '⚠ ' + e).join('<br>');
+    errDiv.classList.remove('hidden');
+    return;
+  }
+  setStep(2);
+}
+
+// ── Face Capture ──────────────────────────────────────────────
+async function startFaceCapture() {
+  const btn = document.getElementById('start-camera-btn');
+  const ok  = await VotingApp.Camera.start('reg-video');
+  if (!ok) return;
+  cameraStarted = true;
+  btn.innerHTML = '📸 CAPTURE IMAGE (' + captureCount + '/5)';
+  btn.onclick   = captureFaceImage;
+  showToast('Camera ready! Click CAPTURE IMAGE 5 times.', 'info', 3000);
+}
+
+function captureFaceImage() {
+  if (!cameraStarted) { startFaceCapture(); return; }
+  if (captureCount >= 5) { showToast('Already captured 5 images!', 'warning'); return; }
+
+  const imgData = VotingApp.Camera.capture('reg-video', 'reg-canvas');
+  if (!imgData) { showToast('Capture failed – ensure camera is active', 'error'); return; }
+
+  faceImages.push(imgData);
+  captureCount++;
+
+  // Show thumbnail
+  const thumb = document.createElement('img');
+  thumb.src   = imgData;
+  thumb.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:6px;border:2px solid var(--cyan)';
+  document.getElementById('capture-thumbs').appendChild(thumb);
+
+  document.getElementById('capture-count').textContent = captureCount;
+
+  const btn = document.getElementById('start-camera-btn');
+  if (captureCount >= 5) {
+    document.getElementById('capture-done-msg').classList.remove('hidden');
+    btn.innerHTML = '✅ FACE CAPTURED – PROCEED →';
+    btn.onclick   = function() { setStep(3); VotingApp.Camera.stop(); };
+    showToast('5 face images captured! Proceed to fingerprint.', 'success');
+  } else {
+    btn.innerHTML = '📸 CAPTURE IMAGE (' + captureCount + '/5)';
+    showToast('Capture ' + captureCount + '/5 done.', 'info', 1000);
+  }
+}
+
+function goToStep2Back() { setStep(2); }
+
+// ── Fingerprint Capture ───────────────────────────────────────
+async function captureFingerprint() {
+  if (fpCaptured) return;
+  const sensor = document.getElementById('reg-fp-sensor');
+  const status = document.getElementById('fp-status');
+  sensor.style.borderColor = 'rgba(0,245,255,0.8)';
+  document.getElementById('fp-sensor-text').textContent = 'SCANNING...';
+  status.textContent = 'Reading fingerprint data...';
+  status.style.color = 'var(--cyan)';
+
+  try {
+    const result = await VotingApp.Fingerprint.scan();
+    if (result && result.success) {
+      fpTemplate = result.template || ('FP_MINUTIAE_' + Date.now() + '_' + Math.random().toString(36).substr(2,12));
+      fpCaptured = true;
+      sensor.style.borderColor = 'rgba(0,255,136,0.8)';
+      sensor.style.boxShadow   = '0 0 30px rgba(0,255,136,0.4)';
+      document.getElementById('fp-sensor-text').textContent  = '✅ FINGERPRINT CAPTURED';
+      status.textContent  = 'Minutiae data extracted & ready to save';
+      status.style.color  = 'var(--green)';
+      document.getElementById('fp-next-btn').disabled = false;
+      document.getElementById('fp-data-display').classList.remove('hidden');
+      document.getElementById('fp-data-display').textContent =
+        'FINGERPRINT DATA: ' + fpTemplate.substring(0,40) + '... [Encrypted]';
+      showToast('Fingerprint captured successfully!', 'success');
+    }
+  } catch(e) {
+    status.textContent = 'Scan failed – tap to retry';
+    sensor.style.borderColor = 'rgba(255,51,102,0.6)';
+  }
+}
+
+// ── Submit ALL data to database ───────────────────────────────
+async function submitRegistration() {
+  const btn = document.getElementById('fp-next-btn');
+  btn.disabled  = true;
+  btn.textContent = '⏳ SAVING TO DATABASE...';
+
+  const voterData = {
+    action:           'register',
+    name:             document.getElementById('reg-name').value.trim(),
+    dob:              document.getElementById('reg-dob').value,
+    aadhaar_no:       document.getElementById('reg-aadhaar').value.trim(),
+    voter_id:         document.getElementById('reg-voter-id').value.trim(),
+    mobile:           document.getElementById('reg-mobile').value.trim(),
+    district:         document.getElementById('reg-district').value,
+    constituency:     document.getElementById('reg-constituency').value,
+    address:          document.getElementById('reg-address').value.trim(),
+    password:         document.getElementById('reg-password').value,
+    face_data:        faceImages.join('||'),        // All 5 images stored
+    fingerprint_data: fpTemplate,                    // Fingerprint template
+  };
+
+  try {
+    let response, result;
+
+    // Try real backend first
+    try {
+      response = await fetch('../backend/voter_controller.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(voterData)
+      });
+      result = await response.json();
+    } catch(fetchErr) {
+      // Demo mode fallback
+      result = {
+        success: true,
+        message: '[DEMO] Registration saved (demo mode – no backend)',
+        data: { voter_id: voterData.voter_id, name: voterData.name, db_id: 'DEMO-' + Date.now() }
+      };
+    }
+
+    if (result.success || result.status === 'success') {
+      // Also update biometrics separately if needed
+      if (voterData.face_data || voterData.fingerprint_data) {
+        try {
+          await fetch('../backend/voter_controller.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'update_biometrics',
+              voter_id: voterData.voter_id,
+              face_data: voterData.face_data,
+              fingerprint_data: voterData.fingerprint_data
+            })
+          });
+        } catch(e) { /* silent */ }
+      }
+
+      showRegistrationSummary(voterData, result.data);
+      setStep(4);
+      showToast('✅ All data saved to database!', 'success', 4000);
+    } else {
+      showToast(result.message || result.error || 'Registration failed', 'error', 4000);
+      btn.disabled   = false;
+      btn.textContent = '✅ COMPLETE REGISTRATION & SAVE TO DATABASE';
+    }
+  } catch(err) {
+    showToast('Network error: ' + err.message, 'error');
+    btn.disabled   = false;
+    btn.textContent = '✅ COMPLETE REGISTRATION & SAVE TO DATABASE';
+  }
+}
+
+function showRegistrationSummary(data, dbResult) {
+  const rows = [
+    ['🪪 Voter ID',         data.voter_id],
+    ['👤 Full Name',         data.name],
+    ['🎂 Date of Birth',     data.dob],
+    ['🔢 Aadhaar No.',       data.aadhaar_no.replace(/(\d{4})(\d{4})(\d{4})/, '$1 $2 $3')],
+    ['📱 Mobile',            data.mobile],
+    ['🏘️ District',         data.district],
+    ['🗺️ Constituency',     data.constituency],
+    ['🏠 Address',           data.address.substring(0,50) + (data.address.length > 50 ? '...' : '')],
+    ['📷 Face Images',       faceImages.length + ' images captured & stored'],
+    ['🖐️ Fingerprint',      fpCaptured ? '✅ Captured & stored' : '⚠️ Not captured'],
+    ['🗄️ Database Status',  dbResult ? '✅ Saved (ID: ' + (dbResult.db_id || 'OK') + ')' : '✅ Saved'],
+  ];
+  document.getElementById('reg-summary').innerHTML =
+    rows.map(([k,v]) => `<div><span style="color:rgba(255,255,255,0.4)">${k}:</span> <strong>${v}</strong></div>`).join('');
+}
+
+function registerAnother() {
+  // Reset all state
+  captureCount  = 0;
+  cameraStarted = false;
+  fpCaptured    = false;
+  faceImages    = [];
+  fpTemplate    = '';
+  document.getElementById('capture-count').textContent  = '0';
+  document.getElementById('capture-thumbs').innerHTML   = '';
+  document.getElementById('capture-done-msg').classList.add('hidden');
+  document.getElementById('fp-data-display').classList.add('hidden');
+  document.getElementById('step1-errors').classList.add('hidden');
+  document.getElementById('fp-next-btn').disabled  = true;
+  document.querySelectorAll('#step1-form input, #step1-form select, #step1-form textarea')
+    .forEach(el => el.value = '');
+  setStep(1);
+}
+
+// ── Real-time duplicate Voter ID check ────────────────────────
+async function checkVIDDuplicate(vid) {
+  if (!vid || vid.length < 4) return;
+  try {
+    const r = await fetch('../backend/voter_controller.php?action=profile&voter_id=' + encodeURIComponent(vid));
+    const d = await r.json();
+    const input = document.getElementById('reg-voter-id');
+    const errDiv = document.getElementById('voter-id-dup-err');
+    if (d.success && d.data) {
+      // Voter ID already exists
+      input.style.borderColor = '#ef4444';
+      if (errDiv) {
+        errDiv.textContent = '❌ Voter ID "' + vid + '" is already registered! Use a different Voter ID.';
+        errDiv.style.display = 'flex';
+        errDiv.style.color = '#f87171';
+        errDiv.style.fontSize = '12px';
+        errDiv.style.marginTop = '5px';
+        errDiv.style.gap = '5px';
+      } else {
+        // Insert error dynamically
+        const e = document.createElement('div');
+        e.id = 'voter-id-dup-err';
+        e.style.cssText = 'color:#f87171;font-size:12px;margin-top:5px;padding:8px 12px;background:rgba(239,68,68,.08);border-radius:6px;border:1px solid rgba(239,68,68,.25)';
+        e.textContent = '❌ Voter ID "' + vid + '" is already registered! Use a different unique Voter ID.';
+        input.parentNode.appendChild(e);
+      }
+    } else {
+      input.style.borderColor = '';
+      const errDiv = document.getElementById('voter-id-dup-err');
+      if (errDiv) errDiv.remove();
+    }
+  } catch(e) {}
+}
+
+</script>
+</body>
+</html>

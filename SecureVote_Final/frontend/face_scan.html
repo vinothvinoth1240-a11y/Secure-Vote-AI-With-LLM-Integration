@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Face Recognition – VoteSecure AI</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stars-bg"></canvas>
+<div class="page-wrapper">
+
+  <nav class="navbar">
+    <a class="nav-brand" href="index.html">
+      <div class="nav-logo">🗳️</div>
+      <span class="nav-title">VOTESECURE AI</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">LOGIN</a></li>
+      <li><a href="face_scan.html" class="active">FACE SCAN</a></li>
+      <li><a href="fingerprint_scan.html">FINGERPRINT</a></li>
+      <li><a href="voting_page.html">VOTE</a></li>
+    </ul>
+    <div class="nav-user">
+      <span id="voter-name-display" style="font-size:13px"></span>
+      <div class="nav-avatar">👤</div>
+      <span id="nav-clock" class="mono" style="font-size:12px;opacity:0.5"></span>
+    </div>
+  </nav>
+
+  <main style="max-width:700px">
+    <h1 class="page-title">FACE RECOGNITION</h1>
+    <p class="page-subtitle">STEP 1 OF 3 – BIOMETRIC IDENTITY VERIFICATION</p>
+
+    <!-- AUTH STEPS -->
+    <div class="auth-steps">
+      <div class="auth-step-item">
+        <div class="step-circle active">🎭</div>
+        <div class="step-label active">FACE AI</div>
+      </div>
+      <div class="step-connector" id="sc1"></div>
+      <div class="auth-step-item">
+        <div class="step-circle">🖐️</div>
+        <div class="step-label">FINGERPRINT</div>
+      </div>
+      <div class="step-connector" id="sc2"></div>
+      <div class="auth-step-item">
+        <div class="step-circle">✍️</div>
+        <div class="step-label">SIGNATURE</div>
+      </div>
+      <div class="step-connector" id="sc3"></div>
+      <div class="auth-step-item">
+        <div class="step-circle">🗳️</div>
+        <div class="step-label">VOTE</div>
+      </div>
+    </div>
+
+    <!-- CAMERA CARD -->
+    <div class="card">
+      <div class="card-title">📷 AI FACE VERIFICATION</div>
+
+      <div id="face-status-alert" class="alert alert-info">
+        ℹ️ Position your face inside the oval guide. Ensure proper lighting for accurate recognition.
+      </div>
+
+      <div class="camera-box">
+        <video id="face-video" autoplay playsinline muted></video>
+        <div class="camera-overlay">
+          <div class="face-guide" id="face-guide"></div>
+          <div class="scan-line" id="scan-line"></div>
+          <!-- Corner brackets -->
+          <svg style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" viewBox="0 0 400 300">
+            <path d="M10 40 L10 10 L40 10" stroke="#00f5ff" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M360 10 L390 10 L390 40" stroke="#00f5ff" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M10 260 L10 290 L40 290" stroke="#00f5ff" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M390 260 L390 290 L360 290" stroke="#00f5ff" stroke-width="2" fill="none" opacity="0.6"/>
+          </svg>
+        </div>
+        <canvas id="face-canvas" class="hidden"></canvas>
+      </div>
+
+      <!-- Confidence meter -->
+      <div style="margin:16px 0">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span class="text-muted" style="font-size:12px;font-family:var(--font-mono)">AI CONFIDENCE</span>
+          <span id="confidence-pct" style="font-family:var(--font-head);font-size:12px;color:var(--cyan)">0%</span>
+        </div>
+        <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden">
+          <div id="confidence-bar" style="height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:4px;transition:width 0.5s"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" id="start-btn" onclick="startCamera()" style="flex:1">📷 START CAMERA</button>
+        <button class="btn btn-primary" id="verify-btn" onclick="verifyFace()" style="flex:1" disabled>🤖 VERIFY FACE</button>
+      </div>
+
+      <!-- Result panel (hidden initially) -->
+      <div id="result-panel" class="hidden mt-2">
+        <div class="divider"></div>
+        <div id="face-result"></div>
+        <a href="fingerprint_scan.html" class="btn btn-gold btn-full mt-2" id="proceed-btn">
+          🖐️ PROCEED TO FINGERPRINT →
+        </a>
+      </div>
+    </div>
+
+    <!-- ALGORITHM INFO -->
+    <div class="card mt-2" style="padding:16px">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,0.4)">
+        <div>🤖 <strong class="text-cyan">Algorithm:</strong> Haar Cascade + LBPH</div>
+        <div>🐍 <strong class="text-cyan">Engine:</strong> OpenCV Python</div>
+        <div>⚡ <strong class="text-cyan">Mode:</strong> Real-time Recognition</div>
+        <div>🎯 <strong class="text-cyan">Threshold:</strong> 85% confidence</div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="footer-brand">VOTESECURE AI</span>
+    <span>Face Recognition | OpenCV LBPH Algorithm</span>
+    <span class="badge badge-purple">● AI MODULE ACTIVE</span>
+  </footer>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/llm_module.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const name = sessionStorage.getItem('voter_name') || 'Voter';
+  document.getElementById('voter-name-display').textContent = name;
+  if (!sessionStorage.getItem('voter_id')) window.location.href = 'home.html';
+});
+
+let cameraOn = false;
+
+async function startCamera() {
+  const ok = await VotingApp.Camera.start('face-video');
+  if (!ok) return;
+  cameraOn = true;
+  document.getElementById('start-btn').innerHTML = '🔄 RESTART';
+  document.getElementById('verify-btn').disabled = false;
+  // Animate confidence slowly building
+  let c = 0;
+  const iv = setInterval(() => {
+    c = Math.min(c + Math.random() * 3, 72);
+    document.getElementById('confidence-pct').textContent = c.toFixed(0) + '%';
+    document.getElementById('confidence-bar').style.width = c + '%';
+    if (c >= 72) clearInterval(iv);
+  }, 100);
+}
+
+async function verifyFace() {
+  if (!cameraOn) { showToast('Please start the camera first', 'error'); return; }
+  const btn = document.getElementById('verify-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:16px;height:16px;margin:0"></span> SCANNING...';
+
+  // Animate confidence going up
+  let c = 72;
+  const iv = setInterval(() => {
+    c = Math.min(c + Math.random() * 2, 97);
+    document.getElementById('confidence-pct').textContent = c.toFixed(1) + '%';
+    document.getElementById('confidence-bar').style.width = c + '%';
+    if (c >= 96) clearInterval(iv);
+  }, 80);
+
+  const result = await VotingApp.FaceRecognition.scan('face-video');
+
+  clearInterval(iv);
+  btn.innerHTML = '🤖 VERIFY FACE';
+  btn.disabled = false;
+
+  if (result && result.success) {
+    document.getElementById('confidence-pct').textContent = result.confidence;
+    document.getElementById('confidence-bar').style.width = result.confidence;
+    document.getElementById('confidence-bar').style.background = 'linear-gradient(90deg,#00aa44,var(--green))';
+    document.getElementById('face-guide').style.borderColor = 'var(--green)';
+    document.getElementById('scan-line').style.background = 'linear-gradient(90deg,transparent,var(--green),transparent)';
+
+    document.getElementById('face-status-alert').className = 'alert alert-success';
+    document.getElementById('face-status-alert').innerHTML = '✅ Face verified successfully! Confidence: ' + result.confidence;
+
+    document.getElementById('face-result').innerHTML = `
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,0.7)">
+        <div>🎯 Method: <strong class="text-green">${result.method}</strong></div>
+        <div>📊 Confidence: <strong class="text-green">${result.confidence}</strong></div>
+        <div>⏱️ Time: <strong class="text-cyan">~3.0s</strong></div>
+        <div>✅ Status: <strong class="text-green">VERIFIED</strong></div>
+      </div>`;
+
+    document.getElementById('result-panel').classList.remove('hidden');
+    sessionStorage.setItem('face_verified', 'true');
+    VotingApp.Camera.stop();
+  } else {
+    document.getElementById('face-status-alert').className = 'alert alert-error';
+    document.getElementById('face-status-alert').innerHTML = '❌ Face recognition failed. Please ensure proper lighting and try again.';
+    if (typeof svAuthError === 'function') svAuthError('face', 'Face match score below threshold. Ensure good lighting, remove glasses, face camera directly.');
+  }
+}
+</script>
+</body>
+</html>

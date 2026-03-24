@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cast Your Vote – TN CM Election 2026</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* 5-column grid for 10 candidates */
+  .grid-5 { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  @media(max-width:900px) { .grid-5 { grid-template-columns:repeat(3,1fr); } }
+  @media(max-width:600px) { .grid-5 { grid-template-columns:repeat(2,1fr); } }
+
+  .candidate-card { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px; padding:18px 10px; cursor:pointer; text-align:center;
+    transition:all 0.25s; position:relative; }
+  .candidate-card:hover { transform:translateY(-3px); border-color:rgba(0,245,255,0.4);
+    background:rgba(0,245,255,0.05); }
+  .candidate-card.selected { border-color:var(--cyan) !important;
+    background:rgba(0,245,255,0.1) !important; box-shadow:0 0 20px rgba(0,245,255,0.25); }
+  .candidate-card.selected::after { content:'✅'; position:absolute; top:8px; right:8px; font-size:16px; }
+
+  .party-badge { display:inline-block; padding:3px 10px; border-radius:12px;
+    font-size:11px; font-weight:700; letter-spacing:1px; margin-top:4px; }
+  .candidate-symbol { font-size:36px; margin-bottom:6px; }
+  .candidate-name   { font-size:11px; font-weight:700; color:rgba(255,255,255,0.9);
+    font-family:var(--font-head); letter-spacing:1px; margin-bottom:3px; line-height:1.3; }
+  .candidate-party-short { font-size:12px; color:rgba(255,255,255,0.5); margin-bottom:2px; }
+  .candidate-constit { font-size:10px; color:rgba(255,255,255,0.3); }
+
+  /* Party colours */
+  .dmk  { background:rgba(255,69,0,0.18);  border-color:rgba(255,69,0,0.4) !important; }
+  .tvk  { background:rgba(255,140,0,0.18); border-color:rgba(255,140,0,0.4) !important; }
+  .ntk  { background:rgba(139,0,0,0.25);   border-color:rgba(220,20,60,0.4) !important; }
+  .admk { background:rgba(0,100,0,0.2);    border-color:rgba(0,200,0,0.4)   !important; }
+  .bjp  { background:rgba(255,100,0,0.18); border-color:rgba(255,150,0,0.4) !important; }
+  .inc  { background:rgba(0,0,200,0.18);   border-color:rgba(30,144,255,0.4) !important; }
+  .vck  { background:rgba(100,0,0,0.2);    border-color:rgba(180,0,0,0.4)   !important; }
+  .pmk  { background:rgba(0,80,160,0.2);   border-color:rgba(0,120,255,0.4) !important; }
+  .dmdk { background:rgba(128,0,128,0.2);  border-color:rgba(180,0,180,0.4) !important; }
+  .nota { background:rgba(80,80,80,0.15);  border-color:rgba(130,130,130,0.3) !important; opacity:0.75; }
+</style>
+</head>
+<body>
+<canvas id="stars-bg"></canvas>
+<div class="page-wrapper">
+
+  <nav class="navbar">
+    <a class="nav-brand" href="index.html"><div class="nav-logo">🗳️</div><span class="nav-title">VOTESECURE AI</span></a>
+    <ul class="nav-links">
+      <li><a href="face_scan.html">FACE</a></li>
+      <li><a href="fingerprint_scan.html">FINGERPRINT</a></li>
+      <li><a href="voting_page.html" class="active">VOTE</a></li>
+      <li><a href="result_dashboard.html">RESULTS</a></li>
+    </ul>
+    <div class="nav-user">
+      <span id="voter-name-display" style="font-size:13px"></span>
+      <div class="nav-avatar">👤</div>
+      <span id="nav-clock" class="mono" style="font-size:12px;opacity:0.5"></span>
+    </div>
+  </nav>
+
+  <main>
+    <h1 class="page-title">🗳️ TAMIL NADU CM ELECTION 2026</h1>
+    <p class="page-subtitle">STEP 3 OF 3 – CAST YOUR VOTE SECURELY WITH DIGITAL SIGNATURE</p>
+
+    <!-- AUTH STEPS -->
+    <div class="auth-steps">
+      <div class="auth-step-item"><div class="step-circle done">🎭</div><div class="step-label done">FACE AI</div></div>
+      <div class="step-connector done"></div>
+      <div class="auth-step-item"><div class="step-circle done">🖐️</div><div class="step-label done">FINGERPRINT</div></div>
+      <div class="step-connector done"></div>
+      <div class="auth-step-item"><div class="step-circle active">✍️</div><div class="step-label active">SIGNATURE</div></div>
+      <div class="step-connector" id="sc3"></div>
+      <div class="auth-step-item"><div class="step-circle">🗳️</div><div class="step-label">VOTE</div></div>
+    </div>
+
+    <!-- DIGITAL SIGNATURE STATUS -->
+    <div class="card mb-3" id="sig-card" style="padding:18px">
+      <div style="display:flex;align-items:center;gap:16px">
+        <div id="sig-icon" style="font-size:28px">⏳</div>
+        <div>
+          <div style="font-family:var(--font-head);font-size:11px;letter-spacing:2px;color:var(--gold)">DIGITAL SIGNATURE (RSA-2048)</div>
+          <div id="sig-status-text" style="font-size:13px;color:rgba(255,255,255,0.6)">Generating RSA-2048 signature...</div>
+        </div>
+        <div id="sig-spinner" class="spinner" style="width:24px;height:24px;margin:0;margin-left:auto"></div>
+      </div>
+      <div id="sig-hash" class="hidden mt-2" style="font-family:var(--font-mono);font-size:10px;color:rgba(0,245,255,0.5);word-break:break-all;padding:8px;background:rgba(0,0,0,0.3);border-radius:6px"></div>
+    </div>
+
+    <!-- VOTER DETAILS BAR -->
+    <div class="card mb-3" style="padding:16px">
+      <div style="display:flex;gap:20px;flex-wrap:wrap;font-size:13px;align-items:center">
+        <div><span class="text-muted">Voter: </span><strong id="voter-name-badge"></strong></div>
+        <div><span class="text-muted">ID: </span><strong id="voter-id-badge" class="mono"></strong></div>
+        <div><span class="text-muted">Constituency: </span><strong id="voter-constit-badge" class="text-cyan">General</strong></div>
+        <div style="margin-left:auto"><span class="badge badge-green" id="auth-status-badge">● ALL VERIFIED</span></div>
+      </div>
+    </div>
+
+    <!-- ELECTION TITLE -->
+    <div style="text-align:center;margin-bottom:16px;padding:12px;background:rgba(255,215,0,0.06);border:1px solid rgba(255,215,0,0.15);border-radius:10px">
+      <div style="font-family:var(--font-head);font-size:13px;color:var(--gold);letter-spacing:3px">TAMIL NADU ASSEMBLY ELECTION 2026</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.4);margin-top:4px">Select your preferred Chief Minister candidate. Your vote is anonymous and secure.</div>
+    </div>
+
+    <!-- 10 CANDIDATES GRID -->
+    <div class="section-head">SELECT YOUR CANDIDATE (10 PARTIES)</div>
+    <div class="grid-5 mb-3" id="candidates-grid">
+
+      <!-- 1. DMK -->
+      <div class="candidate-card dmk" onclick="selectCandidate(1,'M.K. Stalin','DMK')" id="c1">
+        <div class="candidate-symbol">🌅</div>
+        <div class="candidate-name">M.K. STALIN</div>
+        <div class="candidate-party-short">Dravidam &amp; Development</div>
+        <div class="candidate-constit">Kolathur</div>
+        <div class="party-badge" style="background:#ff4500;color:#fff">DMK</div>
+      </div>
+
+      <!-- 2. TVK -->
+      <div class="candidate-card tvk" onclick="selectCandidate(2,'Thalapathi Vijay','TVK')" id="c2">
+        <div class="candidate-symbol">✊</div>
+        <div class="candidate-name">THALAPATHI VIJAY</div>
+        <div class="candidate-party-short">Tamil Voices for Kalam</div>
+        <div class="candidate-constit">Chepauk</div>
+        <div class="party-badge" style="background:#ff8c00;color:#fff">TVK</div>
+      </div>
+
+      <!-- 3. NTK -->
+      <div class="candidate-card ntk" onclick="selectCandidate(3,'Seeman','NTK')" id="c3">
+        <div class="candidate-symbol">🌾</div>
+        <div class="candidate-name">SEEMAN</div>
+        <div class="candidate-party-short">Naam Tamilar Katchi</div>
+        <div class="candidate-constit">Anna Nagar</div>
+        <div class="party-badge" style="background:#8b0000;color:#fff">NTK</div>
+      </div>
+
+      <!-- 4. ADMK -->
+      <div class="candidate-card admk" onclick="selectCandidate(4,'Edappadi K. Palaniswami','ADMK')" id="c4">
+        <div class="candidate-symbol">🌿</div>
+        <div class="candidate-name">EDAPPADI K. PALANISWAMI</div>
+        <div class="candidate-party-short">All India ADMK</div>
+        <div class="candidate-constit">Edappadi</div>
+        <div class="party-badge" style="background:#006400;color:#fff">ADMK</div>
+      </div>
+
+      <!-- 5. BJP -->
+      <div class="candidate-card bjp" onclick="selectCandidate(5,'Annamalai K.','BJP')" id="c5">
+        <div class="candidate-symbol">🪷</div>
+        <div class="candidate-name">ANNAMALAI K.</div>
+        <div class="candidate-party-short">Bharatiya Janata Party</div>
+        <div class="candidate-constit">Coimbatore South</div>
+        <div class="party-badge" style="background:#ff6600;color:#fff">BJP</div>
+      </div>
+
+      <!-- 6. INC -->
+      <div class="candidate-card inc" onclick="selectCandidate(6,'K. Selvaperunthagai','INC')" id="c6">
+        <div class="candidate-symbol">✋</div>
+        <div class="candidate-name">K. SELVAPERUNTHAGAI</div>
+        <div class="candidate-party-short">Indian National Congress</div>
+        <div class="candidate-constit">Tiruvallur</div>
+        <div class="party-badge" style="background:#1e90ff;color:#fff">INC</div>
+      </div>
+
+      <!-- 7. VCK -->
+      <div class="candidate-card vck" onclick="selectCandidate(7,'Thol. Thirumavalavan','VCK')" id="c7">
+        <div class="candidate-symbol">🔴</div>
+        <div class="candidate-name">THOL. THIRUMAVALAVAN</div>
+        <div class="candidate-party-short">Viduthalai Chiruthaigal</div>
+        <div class="candidate-constit">Chidambaram</div>
+        <div class="party-badge" style="background:#b40000;color:#fff">VCK</div>
+      </div>
+
+      <!-- 8. PMK -->
+      <div class="candidate-card pmk" onclick="selectCandidate(8,'Dr. Anbumani Ramadoss','PMK')" id="c8">
+        <div class="candidate-symbol">🌻</div>
+        <div class="candidate-name">DR. ANBUMANI RAMADOSS</div>
+        <div class="candidate-party-short">Pattali Makkal Katchi</div>
+        <div class="candidate-constit">Dharmapuri</div>
+        <div class="party-badge" style="background:#0060a0;color:#fff">PMK</div>
+      </div>
+
+      <!-- 9. DMDK -->
+      <div class="candidate-card dmdk" onclick="selectCandidate(9,'Premalatha Vijayakanth','DMDK')" id="c9">
+        <div class="candidate-symbol">⚡</div>
+        <div class="candidate-name">PREMALATHA VIJAYAKANTH</div>
+        <div class="candidate-party-short">DMDK – Captain Party</div>
+        <div class="candidate-constit">Rishivandiyam</div>
+        <div class="party-badge" style="background:#800080;color:#fff">DMDK</div>
+      </div>
+
+      <!-- 10. NOTA -->
+      <div class="candidate-card nota" onclick="selectCandidate(10,'NOTA','None of the Above')" id="c10">
+        <div class="candidate-symbol">🚫</div>
+        <div class="candidate-name">NOTA</div>
+        <div class="candidate-party-short">None of the Above</div>
+        <div class="candidate-constit">Your Right to Reject</div>
+        <div class="party-badge" style="background:#555;color:#fff">NOTA</div>
+      </div>
+
+    </div>
+
+    <!-- VOTE CONFIRM CARD -->
+    <div class="card" id="vote-confirm-card">
+      <div class="card-title">🗳️ VOTE CONFIRMATION</div>
+      <div id="selected-display" style="font-size:15px;color:rgba(255,255,255,0.5);margin-bottom:20px">
+        No candidate selected. Please select a candidate above.
+      </div>
+      <div class="alert alert-warning hidden" id="vote-warning">
+        ⚠️ Your vote is final and cannot be changed once submitted. Please verify your selection carefully.
+      </div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <div id="vote-spinner" class="spinner hidden" style="width:24px;height:24px;margin:0"></div>
+        <button class="btn btn-primary btn-full" id="submit-vote-btn" onclick="confirmVote()" disabled>
+          🗳️ SUBMIT VOTE SECURELY TO DATABASE
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span class="footer-brand">VOTESECURE AI</span>
+    <span>TN CM Election 2026 | Vote encrypted RSA-2048 | Stored securely in database</span>
+    <span class="badge badge-gold">● VOTE SECURE</span>
+  </footer>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="vote-modal">
+  <div class="modal text-center">
+    <div style="font-size:48px;margin-bottom:16px">🗳️</div>
+    <h3 style="font-family:var(--font-head);color:var(--cyan);margin-bottom:12px;font-size:16px">CONFIRM YOUR VOTE</h3>
+    <p style="color:rgba(255,255,255,0.6);font-size:14px;margin-bottom:8px">Tamil Nadu CM Election 2026</p>
+    <p style="color:rgba(255,255,255,0.5);font-size:13px;margin-bottom:4px">You are voting for:</p>
+    <div id="modal-candidate" style="font-family:var(--font-head);font-size:18px;color:var(--gold);margin:12px 0;padding:14px;background:rgba(255,215,0,0.07);border-radius:8px;border:1px solid rgba(255,215,0,0.2)"></div>
+    <div id="modal-party"     style="font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:16px"></div>
+    <p style="color:rgba(255,51,102,0.8);font-size:12px;margin-bottom:24px">⚠️ This action is FINAL and cannot be undone. Your vote will be saved to the secure database.</p>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-outline" style="flex:1" onclick="closeVoteModal()">CANCEL</button>
+      <button class="btn btn-gold"    style="flex:1" onclick="finalSubmit()" id="final-submit-btn">✅ CONFIRM &amp; SAVE VOTE</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/llm_module.js"></script>
+<script>
+let selectedCandidateId   = null;
+let selectedCandidateName = '';
+let selectedParty         = '';
+
+document.addEventListener('DOMContentLoaded', async () => {
+  const name     = sessionStorage.getItem('voter_name')     || 'Voter';
+  const vid      = sessionStorage.getItem('voter_id')       || 'N/A';
+  const constit  = sessionStorage.getItem('constituency')   || 'General';
+  const elType   = sessionStorage.getItem('election_type')  || 'cm';
+
+  // Redirect PM voters to PM voting page
+  if (elType === 'pm') { window.location.href = 'voting_pm.html'; return; }
+
+  document.getElementById('voter-name-display').textContent = name;
+  document.getElementById('voter-name-badge').textContent   = name;
+  document.getElementById('voter-id-badge').textContent     = vid;
+  document.getElementById('voter-constit-badge').textContent= constit;
+  if (!sessionStorage.getItem('voter_id')) { window.location.href = 'home.html'; return; }
+
+  // Generate digital signature
+  const constit  = sessionStorage.getItem('constituency')   || 'General';
+  document.getElementById('voter-name-display').textContent = name;
+  document.getElementById('voter-name-badge').textContent   = name;
+  document.getElementById('voter-id-badge').textContent     = vid;
+  document.getElementById('voter-constit-badge').textContent= constit;
+  if (!sessionStorage.getItem('voter_id')) { window.location.href = 'home.html'; return; }
+
+  // Generate digital signature
+  const sigResult = await VotingApp.DigitalSignature.sign({ voter_id: vid, election: 'TN_CM_2026', timestamp: Date.now() });
+  document.getElementById('sig-spinner').classList.add('hidden');
+  document.getElementById('sc3').classList.add('done');
+  document.getElementById('sig-icon').textContent        = '✅';
+  document.getElementById('sig-status-text').textContent = 'RSA-2048 Signature ready | SHA-256 hash generated';
+  document.getElementById('sig-status-text').style.color = 'var(--green)';
+  document.getElementById('sig-card').style.borderColor  = 'rgba(0,255,136,0.3)';
+  document.getElementById('sig-hash').classList.remove('hidden');
+  document.getElementById('sig-hash').textContent = 'SIG: ' + sigResult.signature.substring(0,40) + '...  |  HASH: ' + sigResult.hash.substring(0,32) + '...';
+  sessionStorage.setItem('signature', sigResult.signature);
+  sessionStorage.setItem('vote_hash', sigResult.hash);
+  showToast('Digital signature ready for TN CM 2026 election!', 'success');
+});
+
+function selectCandidate(id, name, party) {
+  selectedCandidateId   = id;
+  selectedCandidateName = name;
+  selectedParty         = party;
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('c' + id).classList.add('selected');
+  document.getElementById('selected-display').innerHTML =
+    `You have selected: <strong style="color:var(--cyan)">${name}</strong>
+     <span style="color:rgba(255,255,255,0.4);font-size:13px"> (${party})</span>`;
+  document.getElementById('vote-warning').classList.remove('hidden');
+  document.getElementById('submit-vote-btn').disabled = false;
+  showToast('Selected: ' + name + ' – ' + party, 'info', 1500);
+}
+
+function confirmVote() {
+  if (!selectedCandidateId) { showToast('Please select a candidate first', 'error'); return; }
+  document.getElementById('modal-candidate').textContent = selectedCandidateName;
+  document.getElementById('modal-party').textContent     = selectedParty;
+  document.getElementById('vote-modal').classList.add('active');
+}
+function closeVoteModal() { document.getElementById('vote-modal').classList.remove('active'); }
+
+async function finalSubmit() {
+  document.getElementById('final-submit-btn').disabled    = true;
+  document.getElementById('final-submit-btn').textContent = '⏳ Saving to database...';
+  closeVoteModal();
+  document.getElementById('vote-spinner').classList.remove('hidden');
+  document.getElementById('submit-vote-btn').disabled = true;
+
+  await VotingApp.submitVote(selectedCandidateId, selectedCandidateName);
+}
+</script>
+</body>
+</html>

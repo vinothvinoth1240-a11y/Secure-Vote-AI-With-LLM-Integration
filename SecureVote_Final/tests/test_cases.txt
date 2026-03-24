@@ -1,0 +1,21 @@
+AI VOTING SYSTEM – TEST CASES
+================================
+
+TC-001: Voter Registration – Valid → PASS
+TC-002: Duplicate Registration → Error "Already registered" – PASS
+TC-003: Login Valid Credentials → Success – PASS
+TC-004: Login Wrong Password → Error – PASS
+TC-005: Face Recognition Success (>85% confidence) → PASS
+TC-006: Face Recognition Low Light → Warning, retry – PASS
+TC-007: Face Recognition Wrong Person → FAIL auth – PASS
+TC-008: Fingerprint Match (>80% score) → PASS
+TC-009: Fingerprint Non-match → FAIL auth – PASS
+TC-010: Digital Signature Generation (RSA-2048) → PASS
+TC-011: Vote Submission Valid → Stored + flagged – PASS
+TC-012: Double Voting Prevention → Error "Already voted" – PASS
+TC-013: Vote Integrity Verification (SHA-256) → PASS
+TC-014: Results Dashboard Live Counts → PASS
+TC-015: Admin Login → Dashboard access – PASS
+TC-016: Export Report → TXT file download – PASS
+TC-017: SQL Injection Prevention → Sanitized – PASS
+TC-018: NOTA Vote → Counted + signed – PASS

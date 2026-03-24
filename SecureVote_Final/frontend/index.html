@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Voting System – Secure Login</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="stars-bg"></canvas>
+<div class="page-wrapper">
+
+  <!-- NAV -->
+  <nav class="navbar">
+    <a class="nav-brand" href="index.html">
+      <div class="nav-logo">🗳️</div>
+      <span class="nav-title">TN CM ELECTION 2026</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html" data-page="login" class="active">LOGIN</a></li>
+      <li><a href="registration.html" data-page="register">REGISTER</a></li>
+    </ul>
+    <div class="nav-user">
+      <span id="nav-clock" class="mono" style="font-size:12px;opacity:0.5"></span>
+    </div>
+  </nav>
+
+  <main style="display:flex;align-items:center;justify-content:center;padding:60px 20px">
+    <div style="width:100%;max-width:440px">
+
+      <!-- LOGO AREA -->
+      <div class="text-center mb-3">
+        <div style="width:80px;height:80px;background:linear-gradient(135deg,var(--blue),var(--cyan));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px;box-shadow:0 0 40px rgba(0,102,255,0.4);animation:popIn 0.6s ease">
+          🗳️
+        </div>
+        <h1 class="page-title" style="font-size:24px">TN CM ELECTION 2026</h1>
+        <p class="page-subtitle">AI-Powered Secure Online Voting System</p>
+      </div>
+
+      <!-- LOGIN CARD -->
+      <div class="card slide-up">
+        <div class="card-title">🔐 VOTER LOGIN</div>
+
+        <div id="login-alert" class="hidden"></div>
+
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">VOTER ID / AADHAAR NUMBER</label>
+            <input type="text" id="voter-id" class="form-control" placeholder="Enter your Voter ID" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">PASSWORD</label>
+            <input type="password" id="password" class="form-control" placeholder="Enter your password" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">LOGIN AS</label>
+            <select class="form-control" id="role">
+              <option value="voter">Voter</option>
+              <option value="admin">Admin</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full mt-2" id="login-btn">
+            🔑 SECURE LOGIN
+          </button>
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="text-center">
+          <span class="text-muted" style="font-size:13px">Don't have an account?</span>
+          <a href="registration.html" class="btn btn-outline btn-sm" style="margin-left:10px">REGISTER</a>
+        </div>
+      </div>
+
+      <!-- SECURITY INFO -->
+      <div class="card mt-2" style="padding:16px">
+        <div style="display:flex;gap:16px;font-size:12px;color:rgba(255,255,255,0.4)">
+          <span>🛡️ Triple-Layer Auth</span>
+          <span>🤖 AI Face Recognition</span>
+          <span>🔑 RSA Encrypted</span>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer>
+    <span class="footer-brand">TN CM ELECTION 2026</span>
+    <span>BCA Final Year Project &copy; 2025 | Triple-Layer Authentication</span>
+    <span class="badge badge-green">● SYSTEM ONLINE</span>
+  </footer>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <button class="modal-close" id="confirm-cancel">✕</button>
+    <h3 id="confirm-title" style="font-family:var(--font-head);color:var(--cyan);margin-bottom:12px;font-size:16px"></h3>
+    <p id="confirm-message" style="color:rgba(255,255,255,0.6);margin-bottom:24px;font-size:14px"></p>
+    <div style="display:flex;gap:12px;justify-content:flex-end">
+      <button class="btn btn-outline btn-sm" id="confirm-cancel">CANCEL</button>
+      <button class="btn btn-primary btn-sm" id="confirm-ok">CONFIRM</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/llm_module.js"></script>
+<script>
+async function handleLogin(e) {
+  e.preventDefault();
+  const voterId  = document.getElementById('voter-id').value.trim();
+  const password = document.getElementById('password').value;
+  const role     = document.getElementById('role').value;
+  const btn      = document.getElementById('login-btn');
+
+  if (!voterId || !password) {
+    showToast('Please enter Voter ID and Password', 'error');
+    return;
+  }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:18px;height:18px;margin:0"></span> AUTHENTICATING...';
+
+  try {
+    const res = await fetch('../backend/voter_controller.php', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'login', voter_id:voterId, password, role })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      sessionStorage.setItem('voter_id',   voterId);
+      sessionStorage.setItem('voter_name', data.name || 'Voter');
+      sessionStorage.setItem('constituency', data.constituency || 'General');
+      sessionStorage.setItem('role',       role);
+      showToast('Login successful! Proceeding to biometric verification...', 'success');
+      setTimeout(() => {
+        if (role === 'admin') window.location.href = 'result_dashboard.html';
+        else window.location.href = 'face_scan.html';
+      }, 1500);
+    } else {
+      showToast(data.message || 'Invalid credentials', 'error');
+    }
+  } catch {
+    // DEMO MODE: simulate success for frontend demo
+    sessionStorage.setItem('voter_id', voterId);
+    sessionStorage.setItem('voter_name', 'Demo Voter');
+    sessionStorage.setItem('role', role);
+    showToast('[DEMO] Login OK – proceeding to face scan', 'info');
+    setTimeout(() => {
+      if (role === 'admin') window.location.href = 'result_dashboard.html';
+      else window.location.href = 'face_scan.html';
+    }, 1500);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔑 SECURE LOGIN';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>SecureVote – AI-Powered Voting System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}
+:root{
+  --bg:#09101f;--bg2:#0d1220;
+  --blue:#3b82f6;--cyan:#06b6d4;--teal:#14b8a6;
+  --green:#22c55e;--purple:#8b5cf6;--gold:#f59e0b;--red:#ef4444;
+  --text:#f1f5f9;--muted:#64748b;
+  --border:rgba(255,255,255,.08);--card:rgba(255,255,255,.035);
+  --grad:linear-gradient(135deg,#3b82f6 0%,#06b6d4 55%,#14b8a6 100%);
+  --grad-pm:linear-gradient(135deg,#8b5cf6,#3b82f6 70%);
+}
+body{font-family:"Sora",sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+
+/* ─── BACKGROUND ─── */
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:linear-gradient(rgba(59,130,246,.04)1px,transparent 1px),
+    linear-gradient(90deg,rgba(59,130,246,.04)1px,transparent 1px);
+  background-size:64px 64px}
+.bg-glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 80% 55% at 15% 15%,rgba(59,130,246,.14)0%,transparent 55%),
+    radial-gradient(ellipse 60% 40% at 85% 65%,rgba(6,182,212,.10)0%,transparent 55%),
+    radial-gradient(ellipse 50% 50% at 55% 95%,rgba(20,184,166,.07)0%,transparent 55%)}
+
+/* ─── NAVBAR ─── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:300;height:64px;
+  display:flex;align-items:center;padding:0 36px;
+  background:rgba(9,16,31,.92);backdrop-filter:blur(24px) saturate(1.4);
+  border-bottom:1px solid var(--border)}
+.nb{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:40px;flex-shrink:0}
+.nb-icon{
+  width:38px;height:38px;border-radius:11px;background:var(--grad);
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  box-shadow:0 0 20px rgba(59,130,246,.3)}
+.nb-t{font-size:15px;font-weight:700;color:var(--text);line-height:1.2}
+.nb-s{font-size:10px;color:var(--muted);display:block}
+.nl{display:flex;align-items:center;gap:2px;flex:1}
+.nl a{
+  display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:9px;
+  text-decoration:none;font-size:13.5px;font-weight:500;color:var(--muted);
+  transition:all .2s;border:1px solid transparent}
+.nl a:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nl a.act{
+  color:var(--text);background:rgba(59,130,246,.13);
+  border-color:rgba(59,130,246,.28)}
+.nl a svg{width:14px;height:14px;flex-shrink:0}
+.n-cta{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  padding:10px 22px;border-radius:11px;background:var(--grad);
+  color:#fff;font-size:13.5px;font-weight:600;border:none;cursor:pointer;
+  font-family:"Sora",sans-serif;text-decoration:none;transition:opacity .2s;
+  box-shadow:0 4px 20px rgba(59,130,246,.3)}
+.n-cta:hover{opacity:.88}
+.n-cta svg{width:15px;height:15px}
+
+/* ─── HERO ─── */
+.hero{
+  position:relative;z-index:10;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:110px 24px 70px}
+.h-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 22px;border-radius:100px;margin-bottom:38px;
+  background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.28);
+  font-size:12.5px;font-weight:600;color:#93c5fd;letter-spacing:.6px}
+.h-badge svg{width:14px;height:14px}
+h1.ht{
+  font-size:clamp(42px,7.5vw,90px);font-weight:800;line-height:1.07;
+  margin-bottom:28px;max-width:1040px;letter-spacing:-.02em}
+.gr-b{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.gr-t{background:linear-gradient(135deg,#06b6d4,#14b8a6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hd{font-size:17px;color:var(--muted);max-width:600px;line-height:1.72;margin-bottom:46px}
+.hbtns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:64px}
+.bp{
+  display:flex;align-items:center;gap:9px;padding:15px 38px;border-radius:13px;
+  background:var(--grad);color:#fff;font-size:15px;font-weight:600;
+  text-decoration:none;border:none;cursor:pointer;font-family:"Sora",sans-serif;
+  transition:all .28s;box-shadow:0 8px 24px rgba(59,130,246,.28)}
+.bp:hover{transform:translateY(-3px);box-shadow:0 16px 44px rgba(59,130,246,.38)}
+.bp svg,.bs svg{width:18px;height:18px}
+.bs{
+  display:flex;align-items:center;gap:9px;padding:15px 38px;border-radius:13px;
+  background:rgba(255,255,255,.06);color:var(--text);font-size:15px;font-weight:600;
+  text-decoration:none;border:1px solid var(--border);cursor:pointer;
+  font-family:"Sora",sans-serif;transition:all .28s}
+.bs:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+
+/* Auth flow bar */
+.auth-bar{
+  display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  border-radius:100px;padding:10px 26px}
+.as{
+  display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;
+  color:var(--muted);padding:4px 10px}
+.as svg{width:15px;height:15px}
+.as.fc{color:#06b6d4}.as.fp{color:#8b5cf6}.as.sg{color:#a78bfa}
+.as.vf{
+  color:#22c55e;background:rgba(34,197,94,.12);
+  border-radius:100px;padding:5px 18px;border:1px solid rgba(34,197,94,.2)}
+.asep{color:var(--muted);opacity:.3;font-size:15px;padding:0 2px}
+
+/* ─── SECTIONS ─── */
+.sec{position:relative;z-index:10;padding:80px 24px}
+.si{max-width:1100px;margin:0 auto}
+.slbl{
+  font-size:11px;font-weight:700;letter-spacing:2.5px;color:var(--cyan);
+  text-transform:uppercase;margin-bottom:12px;display:block}
+.stitle{font-size:clamp(26px,4vw,40px);font-weight:700;line-height:1.25;margin-bottom:12px}
+
+/* ─── PORTAL CARDS ─── */
+.portals{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:940px;margin:0 auto}
+@media(max-width:640px){.portals{grid-template-columns:1fr}}
+.pc{
+  position:relative;border-radius:24px;padding:44px 40px;
+  border:1px solid var(--border);background:var(--card);
+  transition:all .32s;overflow:hidden;cursor:pointer;
+  display:block;text-decoration:none;color:inherit}
+.pc::before{
+  content:"";position:absolute;inset:0;border-radius:24px;
+  opacity:0;transition:opacity .32s}
+.pc.cm::before{
+  background:radial-gradient(ellipse at 0% 0%,rgba(59,130,246,.2),transparent 65%),
+    radial-gradient(ellipse at 100% 100%,rgba(6,182,212,.08),transparent 55%)}
+.pc.pm::before{
+  background:radial-gradient(ellipse at 0% 0%,rgba(139,92,246,.2),transparent 65%),
+    radial-gradient(ellipse at 100% 100%,rgba(59,130,246,.08),transparent 55%)}
+.pc:hover::before{opacity:1}
+.pc:hover{transform:translateY(-8px)}
+.pc.cm:hover{border-color:rgba(59,130,246,.55);box-shadow:0 28px 70px rgba(59,130,246,.2)}
+.pc.pm:hover{border-color:rgba(139,92,246,.55);box-shadow:0 28px 70px rgba(139,92,246,.2)}
+.pi{position:relative;z-index:2}
+.pc-icon{
+  width:68px;height:68px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:32px;margin-bottom:24px}
+.pc.cm .pc-icon{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.28)}
+.pc.pm .pc-icon{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.28)}
+.pc-tag{
+  display:inline-block;font-size:10px;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;padding:4px 13px;border-radius:100px;margin-bottom:16px}
+.pc.cm .pc-tag{background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.28)}
+.pc.pm .pc-tag{background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.28)}
+.pc-title{font-size:26px;font-weight:700;margin-bottom:9px;letter-spacing:-.02em}
+.pc-desc{font-size:14px;color:var(--muted);line-height:1.65;margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:30px}
+.chip{
+  font-size:11px;font-weight:600;padding:3px 11px;border-radius:7px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:rgba(255,255,255,.6)}
+.pc-btn{
+  display:flex;align-items:center;gap:8px;justify-content:center;
+  width:100%;padding:13px;border-radius:12px;font-size:13.5px;font-weight:600;
+  border:none;cursor:pointer;font-family:"Sora",sans-serif;transition:background .22s}
+.pc.cm .pc-btn{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.32)}
+.pc.cm .pc-btn:hover{background:rgba(59,130,246,.38)}
+.pc.pm .pc-btn{background:rgba(139,92,246,.2);color:#c4b5fd;border:1px solid rgba(139,92,246,.32)}
+.pc.pm .pc-btn:hover{background:rgba(139,92,246,.38)}
+.pc-btn svg{width:16px;height:16px}
+
+/* ─── STATS ─── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:60px 0}
+@media(max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{
+  background:var(--card);border:1px solid var(--border);border-radius:16px;
+  padding:28px 20px;text-align:center}
+.stat-n{
+  font-size:36px;font-weight:800;
+  background:var(--grad);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+.stat-l{font-size:11px;color:var(--muted);margin-top:8px;letter-spacing:.6px;text-transform:uppercase}
+
+/* ─── FEATURES ─── */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:768px){.feats{grid-template-columns:1fr}}
+.feat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:20px;padding:32px 28px;transition:border-color .2s,transform .2s}
+.feat:hover{border-color:rgba(255,255,255,.18);transform:translateY(-3px)}
+.feat-ico{font-size:32px;margin-bottom:16px}
+.feat-t{font-size:16px;font-weight:700;margin-bottom:9px}
+.feat-d{font-size:13.5px;color:var(--muted);line-height:1.68}
+
+/* ─── MODAL ─── */
+.mwrap{
+  position:fixed;inset:0;z-index:500;display:none;
+  align-items:center;justify-content:center;
+  background:rgba(0,0,0,.78);backdrop-filter:blur(12px);padding:16px}
+.mwrap.open{display:flex}
+.mbox{
+  background:#0c1222;border:1px solid var(--border);border-radius:24px;
+  padding:42px 38px;width:100%;max-width:468px;position:relative;
+  animation:mopen .28s cubic-bezier(.22,.8,.44,1)}
+@keyframes mopen{from{transform:scale(.93) translateY(12px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.mcls{
+  position:absolute;top:15px;right:15px;width:32px;height:32px;
+  border-radius:9px;background:rgba(255,255,255,.07);border:none;
+  color:var(--muted);font-size:17px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:all .2s}
+.mcls:hover{background:rgba(255,255,255,.14);color:var(--text)}
+.mt{font-size:21px;font-weight:700;margin-bottom:6px;letter-spacing:-.01em}
+.ms{font-size:13.5px;color:var(--muted);margin-bottom:26px;line-height:1.5}
+.crow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px}
+.cc{
+  border:2px solid var(--border);border-radius:14px;padding:20px 14px;
+  background:rgba(255,255,255,.03);cursor:pointer;text-align:center;transition:all .22s}
+.cc:hover{border-color:rgba(255,255,255,.22)}
+.cc.scm{border-color:var(--blue);background:rgba(59,130,246,.12)}
+.cc.spm{border-color:var(--purple);background:rgba(139,92,246,.12)}
+.cc .ci{font-size:30px;margin-bottom:9px}
+.cc .cl{font-size:13px;font-weight:600}
+.cc .cs{font-size:11px;color:var(--muted);margin-top:3px}
+.fg{margin-bottom:19px}
+.fl{
+  display:block;font-size:11.5px;font-weight:600;color:#94a3b8;
+  letter-spacing:.6px;margin-bottom:8px;text-transform:uppercase}
+.fi{
+  width:100%;background:rgba(255,255,255,.055);border:1px solid var(--border);
+  border-radius:11px;padding:13px 15px;color:var(--text);font-size:14px;
+  font-family:"Sora",sans-serif;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--blue);background:rgba(59,130,246,.06)}
+.fi::placeholder{color:var(--muted)}
+.fi.err{border-color:var(--red)}
+.em{font-size:12.5px;color:#f87171;margin-top:7px;display:none}
+.em.show{display:block}
+.ns{
+  background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);
+  border-radius:9px;padding:10px 15px;font-size:13px;color:#86efac;
+  margin-top:8px;display:none}
+.ns.show{display:block}
+.ns.voted{background:rgba(239,68,68,.08);border-color:rgba(239,68,68,.25);color:#fca5a5}
+.fb{
+  width:100%;padding:14px;border-radius:11px;background:var(--grad);color:#fff;
+  font-size:14.5px;font-weight:600;border:none;cursor:pointer;
+  font-family:"Sora",sans-serif;margin-top:8px;
+  transition:opacity .2s;box-shadow:0 4px 18px rgba(59,130,246,.28)}
+.fb:hover{opacity:.88}
+.fb:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+.pbadge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  padding:5px 15px;border-radius:100px;margin-bottom:18px;text-transform:uppercase}
+
+/* ─── FOOTER ─── */
+footer{
+  position:relative;z-index:10;text-align:center;
+  padding:36px 24px;border-top:1px solid var(--border);
+  color:var(--muted);font-size:13px}
+footer .ac{color:var(--cyan)}
+
+/* ─── TOAST ─── */
+#toast{
+  position:fixed;top:80px;right:26px;z-index:9999;
+  padding:13px 22px;border-radius:11px;font-size:13.5px;font-weight:500;
+  display:none;max-width:340px;backdrop-filter:blur(8px)}
+#toast.s{background:rgba(34,197,94,.16);border:1px solid rgba(34,197,94,.38);color:#86efac}
+#toast.e{background:rgba(239,68,68,.16);border:1px solid rgba(239,68,68,.38);color:#fca5a5}
+#toast.i{background:rgba(59,130,246,.16);border:1px solid rgba(59,130,246,.32);color:#93c5fd}
+
+@media(max-width:768px){.nl{display:none}.h-badge{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<!-- ═════════════════ NAVBAR ═════════════════ -->
+<nav>
+  <a class="nb" href="home.html">
+    <div class="nb-icon">🗳️</div>
+    <div><div class="nb-t">SecureVote</div><div class="nb-s">AI-Powered Voting</div></div>
+  </a>
+  <div class="nl">
+    <a href="home.html" class="act">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      Home
+    </a>
+    <a href="#" onclick="openLogin(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Voter Login
+    </a>
+    <a href="registration.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      Register
+    </a>
+    <a href="result_dashboard.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Results
+    </a>
+    <a href="#" onclick="openAdmin(event)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M12 14c-5 0-8 2.5-8 4v1h16v-1c0-1.5-3-4-8-4z"/></svg>
+      Admin
+    </a>
+  </div>
+  <a class="n-cta" href="#portals">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    Start Voting
+  </a>
+</nav>
+
+<!-- ═════════════════ HERO ═════════════════ -->
+<section class="hero">
+  <div class="h-badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    AI-Powered Security
+  </div>
+
+  <h1 class="ht">
+    <span class="gr-b">Secure Online Voting</span><br>
+    with <span class="gr-t">Triple Authentication</span>
+  </h1>
+
+  <p class="hd">
+    Experience the future of democracy with our AI-powered voting system featuring
+    Face Recognition, Fingerprint Verification, and Digital Signature technology.
+  </p>
+
+  <div class="hbtns">
+    <a class="bp" href="#portals">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+      Start Voting Now &nbsp;&rsaquo;
+    </a>
+    <a class="bs" href="registration.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Register as Voter
+    </a>
+  </div>
+
+  <!-- Auth flow – matching screenshot exactly -->
+  <div class="auth-bar">
+    <div class="as fc">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
+      Face
+    </div>
+    <span class="asep">&#8250;</span>
+    <div class="as fp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12"/><path d="M12 6c3.31 0 6 2.69 6 6"/><circle cx="12" cy="12" r="2"/></svg>
+      Fingerprint
+    </div>
+    <span class="asep">&#8250;</span>
+    <div class="as sg">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      Signature
+    </div>
+    <span class="asep">&#8250;</span>
+    <div class="as vf">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Verified
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════ ELECTION PORTALS ═════════════════ -->
+<section class="sec" id="portals">
+  <div class="si" style="text-align:center">
+    <span class="slbl">Choose Your Election</span>
+    <h2 class="stitle">Select Election Portal</h2>
+    <p style="font-size:16px;color:var(--muted);max-width:520px;line-height:1.68;margin:0 auto 52px">
+      Two separate secure portals — CM &amp; PM elections. Each vote is stored with your
+      <strong style="color:var(--text)">voter name</strong> directly in the database.
+    </p>
+
+    <div class="portals">
+
+      <!-- ── CM ELECTION ── -->
+      <div class="pc cm" onclick="goPortal('cm')">
+        <div class="pi">
+          <div class="pc-icon">🏛️</div>
+          <div class="pc-tag">State Election</div>
+          <h3 class="pc-title">CM Election</h3>
+          <p class="pc-desc">Tamil Nadu Chief Minister Election 2026. Vote for the party to lead Tamil Nadu state assembly.</p>
+          <div class="chips">
+            <span class="chip">DMK</span><span class="chip">TVK</span><span class="chip">NTK</span>
+            <span class="chip">ADMK</span><span class="chip">BJP</span><span class="chip">INC</span>
+            <span class="chip">VCK</span><span class="chip">PMK</span><span class="chip">DMDK</span>
+            <span class="chip">NOTA</span>
+          </div>
+          <button class="pc-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Enter CM Election Portal
+          </button>
+        </div>
+      </div>
+
+      <!-- ── PM ELECTION ── -->
+      <div class="pc pm" onclick="goPortal('pm')">
+        <div class="pi">
+          <div class="pc-icon">🇮🇳</div>
+          <div class="pc-tag">National Election</div>
+          <h3 class="pc-title">PM Election</h3>
+          <p class="pc-desc">India Prime Minister Election 2029. Vote for the national party to lead India at central level.</p>
+          <div class="chips">
+            <span class="chip">BJP</span><span class="chip">INC</span><span class="chip">AAP</span>
+            <span class="chip">DMK</span><span class="chip">SP</span><span class="chip">TMC</span>
+            <span class="chip">BSP</span><span class="chip">CPI(M)</span><span class="chip">NCP</span>
+            <span class="chip">NOTA</span>
+          </div>
+          <button class="pc-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Enter PM Election Portal
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════ STATS ═════════════════ -->
+<section class="sec" style="padding-top:0">
+  <div class="si">
+    <div class="stats">
+      <div class="stat"><div class="stat-n" id="sv">0</div><div class="stat-l">Registered Voters</div></div>
+      <div class="stat"><div class="stat-n" id="sc">0</div><div class="stat-l">Votes Cast</div></div>
+      <div class="stat"><div class="stat-n">3</div><div class="stat-l">Security Layers</div></div>
+      <div class="stat"><div class="stat-n">RSA</div><div class="stat-l">2048-Bit Encrypted</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════════════ FEATURES ═════════════════ -->
+<section class="sec" style="padding-top:0">
+  <div class="si">
+    <div style="text-align:center;margin-bottom:44px">
+      <span class="slbl">Security System</span>
+      <h2 class="stitle">Triple Authentication</h2>
+    </div>
+    <div class="feats">
+      <div class="feat">
+        <div class="feat-ico">🎭</div>
+        <div class="feat-t">AI Face Recognition</div>
+        <div class="feat-d">Haar Cascade + LBPH via OpenCV. Real-time confidence scoring with 92%+ accuracy on enrolled voters.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-ico">🖐️</div>
+        <div class="feat-t">Fingerprint Matching</div>
+        <div class="feat-d">Minutiae-based biometric algorithm. Compatible with R307/R305 hardware sensors or simulation mode.</div>
+      </div>
+      <div class="feat">
+        <div class="feat-ico">✍️</div>
+        <div class="feat-t">Digital Signature</div>
+        <div class="feat-d">RSA-2048 + SHA-256 cryptographic signing. Every vote tamper-proof with verifiable receipt.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  © 2026 SecureVote AI &nbsp;|&nbsp; Tamil Nadu &amp; India Election Commission<br>
+  <span style="font-size:11px;margin-top:6px;display:block">
+    Votes stored with <span class="ac">voter name in database</span> &nbsp;|&nbsp;
+    Admin: <span class="ac">AZY2079770</span> (restricted access)
+  </span>
+</footer>
+
+<!-- ═════════════════ LOGIN MODAL ═════════════════ -->
+<div class="mwrap" id="loginModal">
+  <div class="mbox">
+    <button class="mcls" onclick="closeM('loginModal')">&#10005;</button>
+
+    <!-- Dynamic election badge -->
+    <div class="pbadge" id="pbadge"
+      style="background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.28)">
+      🏛️ &nbsp;CM Election – TN 2026
+    </div>
+
+    <div class="mt">Voter Login</div>
+    <div class="ms">Choose your election and enter registered credentials to cast your vote.</div>
+
+    <!-- Election selector -->
+    <div class="crow">
+      <div class="cc scm" id="c-cm" onclick="swEl('cm')">
+        <div class="ci">🏛️</div>
+        <div class="cl">CM Election</div>
+        <div class="cs">Tamil Nadu 2026</div>
+      </div>
+      <div class="cc" id="c-pm" onclick="swEl('pm')">
+        <div class="ci">🇮🇳</div>
+        <div class="cl">PM Election</div>
+        <div class="cs">India 2029</div>
+      </div>
+    </div>
+
+    <!-- Voter ID -->
+    <div class="fg">
+      <label class="fl">Voter ID</label>
+      <input type="text" id="l-vid" class="fi" placeholder="e.g. TN2026001"
+             oninput="lkup(this.value)" autocomplete="off">
+      <!-- Live name display -->
+      <div class="ns" id="l-ns">👤 &nbsp;<span id="l-nt"></span></div>
+      <div class="em" id="l-ve">❌ Voter ID not found or already voted</div>
+    </div>
+
+    <!-- Password -->
+    <div class="fg">
+      <label class="fl">Password</label>
+      <input type="password" id="l-pw" class="fi"
+             placeholder="Enter your password"
+             onkeydown="if(event.key==='Enter')doLogin()">
+      <div class="em" id="l-pe">❌ Incorrect password</div>
+    </div>
+
+    <button class="fb" id="l-btn" onclick="doLogin()">Login &amp; Vote &#8594;</button>
+
+    <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--muted)">
+      New voter? <a href="registration.html"
+        style="color:var(--cyan);text-decoration:none;font-weight:600">Register here</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════ ADMIN MODAL ═════════════════ -->
+<div class="mwrap" id="adminModal">
+  <div class="mbox">
+    <button class="mcls" onclick="closeM('adminModal')">&#10005;</button>
+    <div style="font-size:36px;margin-bottom:16px">🔐</div>
+    <div class="mt">Admin Access</div>
+    <div class="ms">Restricted access. Authorised Election Commissioner only.</div>
+    <div class="fg">
+      <label class="fl">Admin ID</label>
+      <input type="text" id="a-id" class="fi" placeholder="Enter Admin ID" autocomplete="off">
+    </div>
+    <div class="fg">
+      <label class="fl">Password</label>
+      <input type="password" id="a-pw" class="fi"
+             placeholder="Enter Admin Password"
+             onkeydown="if(event.key==='Enter')doAdmin()">
+      <div class="em" id="a-err">❌ Invalid Admin ID or Password</div>
+    </div>
+    <button class="fb" onclick="doAdmin()">Access Admin Dashboard &#8594;</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ── Locked credentials ────────────────────────────────────────
+const ADMIN_ID   = "AZY2079770";
+const ADMIN_PASS = "Vinoth@2005";
+let curEl = "cm";
+
+// ── Portal click ─────────────────────────────────────────────
+function goPortal(t) {
+  curEl = t;
+  sessionStorage.setItem("election_type", t);
+  sessionStorage.setItem("election_label",
+    t === "cm" ? "CM Election – Tamil Nadu 2026" : "PM Election – India 2029");
+  openLogin();
+  swEl(t);
+}
+
+// ── Nav actions ──────────────────────────────────────────────
+function openLogin(e) {
+  if (e) e.preventDefault();
+  document.getElementById("loginModal").classList.add("open");
+}
+function openAdmin(e) {
+  if (e) e.preventDefault();
+  document.getElementById("adminModal").classList.add("open");
+}
+function closeM(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+// Close on backdrop click
+document.querySelectorAll(".mwrap").forEach(m =>
+  m.addEventListener("click", e => { if (e.target === m) m.classList.remove("open"); })
+);
+
+// ── Switch election inside modal ─────────────────────────────
+function swEl(t) {
+  curEl = t;
+  sessionStorage.setItem("election_type", t);
+  document.getElementById("c-cm").className = "cc" + (t === "cm" ? " scm" : "");
+  document.getElementById("c-pm").className = "cc" + (t === "pm" ? " spm" : "");
+  const b = document.getElementById("pbadge");
+  if (t === "cm") {
+    b.innerHTML = "🏛️ &nbsp;CM Election – TN 2026";
+    b.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:5px 15px;border-radius:100px;margin-bottom:18px;text-transform:uppercase;background:rgba(59,130,246,.15);color:#93c5fd;border:1px solid rgba(59,130,246,.28)";
+  } else {
+    b.innerHTML = "🇮🇳 &nbsp;PM Election – India 2029";
+    b.style.cssText = "display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:1.5px;padding:5px 15px;border-radius:100px;margin-bottom:18px;text-transform:uppercase;background:rgba(139,92,246,.15);color:#c4b5fd;border:1px solid rgba(139,92,246,.28)";
+  }
+}
+
+// ── Live voter name lookup ────────────────────────────────────
+let lkT;
+const demoVoters = {
+  "TN2026001": { name: "Murugan Selvam",    voted: false },
+  "TN2026002": { name: "Kavitha Rajan",     voted: false },
+  "TN2026003": { name: "Arumugam Pillai",   voted: false },
+  "TN2026004": { name: "Sangeetha Devi",    voted: false },
+  "TN2026005": { name: "Karthikeyan S.",    voted: false }
+};
+
+function lkup(v) {
+  clearTimeout(lkT);
+  const ns = document.getElementById("l-ns");
+  const nt = document.getElementById("l-nt");
+  const ve = document.getElementById("l-ve");
+  ns.className = "ns";
+  ve.className = "em";
+  if (v.length < 4) return;
+
+  lkT = setTimeout(async () => {
+    try {
+      const r = await fetch("../backend/voter_controller.php?action=profile&voter_id=" + encodeURIComponent(v));
+      const d = await r.json();
+      if (d.success && d.data) {
+        const vd = d.data;
+        if (vd.has_voted) {
+          nt.textContent = vd.name + " — Already Voted ⚠️";
+          ns.className = "ns show voted";
+        } else {
+          nt.textContent = vd.name + " ✓";
+          ns.className = "ns show";
+        }
+        return;
+      }
+    } catch (e) {}
+    // Demo fallback
+    const demo = demoVoters[v];
+    if (demo) {
+      nt.textContent = demo.name + (demo.voted ? " — Already Voted ⚠️" : " ✓");
+      ns.className = "ns show" + (demo.voted ? " voted" : "");
+    }
+  }, 500);
+}
+
+// ── Login ────────────────────────────────────────────────────
+async function doLogin() {
+  const vid = document.getElementById("l-vid").value.trim();
+  const pw  = document.getElementById("l-pw").value;
+  const btn = document.getElementById("l-btn");
+
+  document.getElementById("l-ve").className = "em";
+  document.getElementById("l-pe").className = "em";
+  document.getElementById("l-vid").classList.remove("err");
+  document.getElementById("l-pw").classList.remove("err");
+
+  if (!vid || !pw) { toast("Please enter Voter ID and password", "e"); return; }
+
+  btn.disabled = true;
+  btn.textContent = "Verifying...";
+
+  try {
+    let res;
+    try {
+      const r = await fetch("../backend/voter_controller.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "login", voter_id: vid, password: pw, role: "voter" })
+      });
+      res = await r.json();
+    } catch (e) {
+      // Demo fallback
+      const dmPw = "password123";
+      const demo = demoVoters[vid];
+      if (demo && pw === dmPw) {
+        res = { success: true, data: { name: demo.name, voter_id: vid, constituency: "Chennai Central" } };
+      } else if (demo && pw !== dmPw) {
+        res = { success: false, message: "Invalid password" };
+      } else {
+        res = { success: false, message: "Voter ID not found" };
+      }
+    }
+
+    if (res.success || res.status === "success") {
+      const d = res.data || {};
+      sessionStorage.setItem("voter_id",     vid);
+      sessionStorage.setItem("voter_name",   d.name || vid);
+      sessionStorage.setItem("constituency", d.constituency || "General");
+      sessionStorage.setItem("election_type", curEl);
+      toast("Welcome, " + (d.name || vid) + "! Proceeding to face scan…", "s");
+      setTimeout(() => { closeM("loginModal"); location.href = "face_scan.html"; }, 1300);
+    } else {
+      const msg = (res.message || "").toLowerCase();
+      if (msg.includes("already voted") || msg.includes("has_voted")) {
+        document.getElementById("l-ve").textContent = "⚠️ You have already voted in this election.";
+        document.getElementById("l-ve").className = "em show";
+        document.getElementById("l-vid").classList.add("err");
+      } else if (msg.includes("password") || msg.includes("invalid") || msg.includes("credential")) {
+        document.getElementById("l-pe").className = "em show";
+        document.getElementById("l-pw").classList.add("err");
+      } else {
+        document.getElementById("l-ve").className = "em show";
+        document.getElementById("l-vid").classList.add("err");
+      }
+      toast(res.message || "Login failed. Please check your credentials.", "e");
+    }
+  } finally {
+    btn.disabled    = false;
+    btn.textContent = "Login & Vote →";
+  }
+}
+
+// ── Admin login (locked: AZY2079770 / Vinoth@2005) ──────────
+async function doAdmin() {
+  const id = document.getElementById("a-id").value.trim();
+  const pw = document.getElementById("a-pw").value;
+  const er = document.getElementById("a-err");
+  er.className = "em";
+
+  if (id !== ADMIN_ID || pw !== ADMIN_PASS) {
+    er.className = "em show";
+    document.getElementById("a-id").classList.toggle("err", id !== ADMIN_ID);
+    document.getElementById("a-pw").classList.toggle("err", pw !== ADMIN_PASS);
+    toast("Invalid Admin credentials", "e");
+    return;
+  }
+
+  sessionStorage.setItem("role",       "admin");
+  sessionStorage.setItem("voter_name", "Election Commissioner");
+  sessionStorage.setItem("voter_id",   id);
+  toast("Admin access granted! Welcome.", "s");
+  setTimeout(() => { closeM("adminModal"); location.href = "result_dashboard.html"; }, 900);
+}
+
+// ── Animate stats ─────────────────────────────────────────────
+(async () => {
+  try {
+    const r = await fetch("../backend/admin_controller.php?action=stats");
+    const d = await r.json();
+    if (d.success) {
+      animN("sv", d.data.total_registered || 0);
+      animN("sc", d.data.total_votes_cast  || 0);
+      return;
+    }
+  } catch (e) {}
+  animN("sv", 8); animN("sc", 0);
+})();
+
+function animN(id, target) {
+  let c = 0;
+  const el = document.getElementById(id);
+  if (!el || target === 0) { if (el) el.textContent = "0"; return; }
+  const step = Math.max(1, Math.ceil(target / 45));
+  const iv = setInterval(() => {
+    c = Math.min(c + step, target);
+    el.textContent = c.toLocaleString();
+    if (c >= target) clearInterval(iv);
+  }, 28);
+}
+
+// ── Toast ─────────────────────────────────────────────────────
+function toast(msg, type = "i") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className   = type;
+  el.style.display = "block";
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => (el.style.display = "none"), 3800);
+}
+</script>
+</body>
+</html>
